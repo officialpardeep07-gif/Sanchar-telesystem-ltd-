@@ -1,0 +1,1151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sanchar Telesystem Ltd - Store Management</title>
+
+<style>
+
+body{
+    font-family:Arial;
+    margin:0;
+    background:#f4f4f4;
+}
+
+/* LOGIN PAGE */
+
+#loginPage{
+    position:fixed;
+    top:0;
+    left:0;
+    width:100%;
+    height:100%;
+    background:#f4f4f4;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    z-index:9999;
+}
+
+.loginBox{
+    background:white;
+    width:320px;
+    padding:30px;
+    border-radius:10px;
+    text-align:center;
+    box-shadow:0px 0px 15px rgba(0,0,0,0.2);
+}
+
+.loginBox h2{
+    color:#002b5c;
+}
+
+.loginBox input{
+    width:90%;
+    padding:10px;
+    margin:10px 0;
+}
+
+.loginBtn{
+    width:95%;
+    background:#002b5c;
+    color:white;
+    padding:12px;
+    border:none;
+    cursor:pointer;
+    border-radius:5px;
+}
+
+#error{
+    color:red;
+    margin-top:10px;
+}
+
+/* MAIN */
+
+header{
+    background:#002b5c;
+    color:white;
+    text-align:center;
+    padding:15px;
+    font-size:28px;
+    font-weight:bold;
+}
+
+.footer{
+    background:#002b5c;
+    color:white;
+    text-align:center;
+    padding:15px;
+    margin-top:20px;
+    line-height:30px;
+}
+
+.container{
+    width:95%;
+    margin:auto;
+    padding:20px;
+}
+
+.menu{
+    display:flex;
+    gap:10px;
+    margin-bottom:20px;
+    flex-wrap:wrap;
+}
+
+.menu button{
+    background:#002b5c;
+    color:white;
+    border:none;
+    padding:12px 20px;
+    border-radius:5px;
+    cursor:pointer;
+}
+
+.section{
+    display:none;
+    background:white;
+    padding:20px;
+    border-radius:10px;
+    box-shadow:0px 0px 10px rgba(0,0,0,0.1);
+    margin-bottom:20px;
+}
+
+.active{
+    display:block;
+}
+
+input,select{
+    padding:8px;
+    margin:5px;
+}
+
+button{
+    padding:8px 15px;
+    margin:5px;
+    border:none;
+    border-radius:5px;
+    cursor:pointer;
+}
+
+.saveBtn{
+    background:green;
+    color:white;
+}
+
+.deleteBtn{
+    background:red;
+    color:white;
+}
+
+.downloadBtn{
+    background:#0066cc;
+    color:white;
+}
+
+.restoreBtn{
+    background:orange;
+    color:white;
+}
+
+table{
+    width:100%;
+    border-collapse:collapse;
+    margin-top:20px;
+}
+
+table,th,td{
+    border:1px solid #ccc;
+}
+
+th{
+    background:#002b5c;
+    color:white;
+    padding:10px;
+}
+
+td{
+    padding:8px;
+    text-align:center;
+}
+
+.searchBox{
+    width:250px;
+}
+
+</style>
+</head>
+
+<body>
+
+<!-- LOGIN -->
+
+<div id="loginPage">
+
+<div class="loginBox">
+
+<h2>Sanchar Login</h2>
+
+<input type="text" id="username" placeholder="Username">
+
+<input type="password" id="password" placeholder="Password">
+
+<button class="loginBtn" onclick="loginSystem()">
+Login
+</button>
+
+<div id="error"></div>
+
+</div>
+
+</div>
+
+<!-- HEADER -->
+
+<header>
+Sanchar Telesystem Ltd - Store Management
+</header>
+
+<!-- MAIN -->
+
+<div class="container">
+
+<div class="menu">
+<button onclick="showSection('stockReport')">Stock Report</button>
+<button onclick="showSection('stockEntry')">Stock Entry</button>
+<button onclick="showSection('received')">Received</button>
+<button onclick="showSection('issueSection')">Issue</button>
+<button onclick="showSection('returnSection')">Return</button>
+</div>
+
+<!-- STOCK REPORT -->
+
+<div id="stockReport" class="section active">
+
+<h2>Stock Report</h2>
+
+<input type="text" class="searchBox" placeholder="Search"
+onkeyup="searchTable(this,'reportTable')">
+
+<button class="downloadBtn"
+onclick="downloadCSV('reportTable','Stock_Report.csv')">
+Download
+</button>
+
+<button class="restoreBtn"
+onclick="restoreData()">
+Restore Deleted Data
+</button>
+
+<table id="reportTable">
+
+<thead>
+<tr>
+<th>Sr.No</th>
+<th>Item Name</th>
+<th>Stock Entry Qty</th>
+<th>Purchase Qty</th>
+<th>Issue Qty</th>
+<th>Return Qty</th>
+<th>Balance Qty</th>
+<th>Remarks</th>
+<th>Action</th>
+</tr>
+</thead>
+
+<tbody></tbody>
+
+</table>
+
+</div>
+
+<!-- STOCK ENTRY -->
+
+<div id="stockEntry" class="section">
+
+<h2>Stock Entry</h2>
+
+<input type="text" id="entryItem" list="itemList"
+placeholder="Item Name">
+
+<input type="text" id="entryVersion" list="versionList"
+placeholder="Version">
+
+<input type="number" id="entryQty"
+placeholder="Qty">
+
+<input type="date" id="entryDate">
+
+<input type="text" id="entryRemarks"
+placeholder="Remarks">
+
+<button class="saveBtn"
+onclick="saveStockEntry()">
+Save
+</button>
+
+<input type="text" class="searchBox"
+placeholder="Search"
+onkeyup="searchTable(this,'entryTable')">
+
+<button class="downloadBtn"
+onclick="downloadCSV('entryTable','Stock_Entry.csv')">
+Download
+</button>
+
+<table id="entryTable">
+
+<thead>
+<tr>
+<th>Sr.No</th>
+<th>Item</th>
+<th>Version</th>
+<th>Qty</th>
+<th>Date</th>
+<th>Remarks</th>
+<th>Action</th>
+</tr>
+</thead>
+
+<tbody></tbody>
+
+</table>
+
+</div>
+
+<!-- RECEIVED -->
+
+<div id="received" class="section">
+
+<h2>Received</h2>
+
+<input type="text" id="recItem" list="itemList"
+placeholder="Item Name">
+
+<input type="text" id="recVersion" list="versionList"
+placeholder="Version">
+
+<input type="number" id="recQty"
+placeholder="Purchase Qty">
+
+<input type="text" id="billNumber"
+placeholder="Bill Number">
+
+<input type="text" id="supplierName"
+placeholder="Supplier Name">
+
+<input type="date" id="recDate">
+
+<input type="text" id="recRemarks"
+placeholder="Remarks">
+
+<button class="saveBtn"
+onclick="saveReceived()">
+Save
+</button>
+
+<input type="text" class="searchBox"
+placeholder="Search"
+onkeyup="searchTable(this,'receivedTable')">
+
+<button class="downloadBtn"
+onclick="downloadCSV('receivedTable','Received.csv')">
+Download
+</button>
+
+<table id="receivedTable">
+
+<thead>
+<tr>
+<th>Sr.No</th>
+<th>Item</th>
+<th>Version</th>
+<th>Purchase Qty</th>
+<th>Bill No</th>
+<th>Supplier</th>
+<th>Date</th>
+<th>Remarks</th>
+<th>Action</th>
+</tr>
+</thead>
+
+<tbody></tbody>
+
+</table>
+
+</div>
+
+<!-- ISSUE -->
+
+<div id="issueSection" class="section">
+
+<h2>Issue Item</h2>
+
+<input type="text" id="issueItem" list="itemList"
+placeholder="Item Name">
+
+<input type="text" id="issueVersion" list="versionList"
+placeholder="Version">
+
+<input type="number" id="issueQty"
+placeholder="Qty">
+
+<input type="text" id="issuePerson"
+placeholder="Person Name">
+
+<input type="text" id="issueParty"
+placeholder="Party Name">
+
+<input type="text" id="issuePurpose"
+placeholder="Purpose">
+
+<input type="date" id="issueDate">
+
+<input type="text" id="issueRemarks"
+placeholder="Remarks">
+
+<button class="saveBtn"
+onclick="saveIssue()">
+Save
+</button>
+
+<input type="text" class="searchBox"
+placeholder="Search"
+onkeyup="searchTable(this,'issueTable')">
+
+<button class="downloadBtn"
+onclick="downloadCSV('issueTable','Issue.csv')">
+Download
+</button>
+
+<table id="issueTable">
+
+<thead>
+<tr>
+<th>Sr.No</th>
+<th>Item</th>
+<th>Version</th>
+<th>Qty</th>
+<th>Person</th>
+<th>Party</th>
+<th>Purpose</th>
+<th>Date</th>
+<th>Remarks</th>
+<th>Action</th>
+</tr>
+</thead>
+
+<tbody></tbody>
+
+</table>
+
+</div>
+
+<!-- RETURN -->
+
+<div id="returnSection" class="section">
+
+<h2>Return Item</h2>
+
+<input type="text" id="returnItem" list="itemList"
+placeholder="Item Name">
+
+<input type="text" id="returnVersion" list="versionList"
+placeholder="Version">
+
+<input type="number" id="returnQty"
+placeholder="Qty">
+
+<input type="text" id="returnPerson"
+placeholder="Person Name">
+
+<select id="returnStatus">
+<option value="Ok">Ok</option>
+<option value="Faulty">Faulty</option>
+<option value="Other">Other</option>
+</select>
+
+<input type="date" id="returnDate">
+
+<input type="text" id="returnRemarks"
+placeholder="Remarks">
+
+<button class="saveBtn"
+onclick="saveReturn()">
+Save
+</button>
+
+<input type="text" class="searchBox"
+placeholder="Search"
+onkeyup="searchTable(this,'returnTable')">
+
+<button class="downloadBtn"
+onclick="downloadCSV('returnTable','Return.csv')">
+Download
+</button>
+
+<table id="returnTable">
+
+<thead>
+<tr>
+<th>Sr.No</th>
+<th>Item</th>
+<th>Version</th>
+<th>Qty</th>
+<th>Person</th>
+<th>Status</th>
+<th>Date</th>
+<th>Remarks</th>
+<th>Action</th>
+</tr>
+</thead>
+
+<tbody></tbody>
+
+</table>
+
+</div>
+
+</div>
+
+<!-- FOOTER -->
+
+<div class="footer">
+Since 2026<br>
+officialpardeep07@gmail.com<br>
+singh.pardeep@sanchartelesystems.com
+</div>
+
+<datalist id="itemList"></datalist>
+<datalist id="versionList"></datalist>
+
+<script>
+
+/* LOGIN */
+
+function loginSystem(){
+
+let user = document.getElementById("username").value;
+let pass = document.getElementById("password").value;
+
+if(user === "Sanchar" && pass === "Sanchar@171"){
+
+document.getElementById("loginPage").style.display = "none";
+
+}else{
+
+document.getElementById("error").innerText =
+"Invalid Username or Password";
+
+}
+
+}
+
+/* DATA */
+
+let stockData =
+JSON.parse(localStorage.getItem("stockData")) || [];
+
+let entryData =
+JSON.parse(localStorage.getItem("entryData")) || [];
+
+let receivedData =
+JSON.parse(localStorage.getItem("receivedData")) || [];
+
+let issueData =
+JSON.parse(localStorage.getItem("issueData")) || [];
+
+let returnData =
+JSON.parse(localStorage.getItem("returnData")) || [];
+
+let itemMaster =
+JSON.parse(localStorage.getItem("itemMaster")) || [];
+
+let deletedBackup =
+JSON.parse(localStorage.getItem("deletedBackup")) || [];
+
+/* SAVE */
+
+function saveLocal(){
+
+localStorage.setItem("stockData",
+JSON.stringify(stockData));
+
+localStorage.setItem("entryData",
+JSON.stringify(entryData));
+
+localStorage.setItem("receivedData",
+JSON.stringify(receivedData));
+
+localStorage.setItem("issueData",
+JSON.stringify(issueData));
+
+localStorage.setItem("returnData",
+JSON.stringify(returnData));
+
+localStorage.setItem("itemMaster",
+JSON.stringify(itemMaster));
+
+localStorage.setItem("deletedBackup",
+JSON.stringify(deletedBackup));
+
+}
+
+/* SECTION */
+
+function showSection(id){
+
+document.querySelectorAll('.section').forEach(sec=>{
+sec.classList.remove('active');
+});
+
+document.getElementById(id)
+.classList.add('active');
+
+}
+
+/* MASTER */
+
+function saveItemMaster(item,version){
+
+let exists = itemMaster.find(x=>
+x.item===item && x.version===version);
+
+if(!exists){
+
+itemMaster.push({item,version});
+
+saveLocal();
+
+loadDropdowns();
+
+}
+
+}
+
+/* DROPDOWN */
+
+function loadDropdowns(){
+
+let itemList =
+document.getElementById("itemList");
+
+let versionList =
+document.getElementById("versionList");
+
+itemList.innerHTML = "";
+versionList.innerHTML = "";
+
+itemMaster.forEach(data=>{
+
+itemList.innerHTML +=
+`<option value="${data.item}">`;
+
+versionList.innerHTML +=
+`<option value="${data.version}">`;
+
+});
+
+}
+
+/* STOCK ENTRY */
+
+function saveStockEntry(){
+
+let item =
+document.getElementById("entryItem").value;
+
+let version =
+document.getElementById("entryVersion").value;
+
+let qty =
+parseInt(document.getElementById("entryQty").value);
+
+let date =
+document.getElementById("entryDate").value;
+
+let remarks =
+document.getElementById("entryRemarks").value;
+
+entryData.push({
+item,
+version,
+qty,
+date,
+remarks
+});
+
+let existing =
+stockData.find(x=>x.item===item);
+
+if(existing){
+
+existing.entryQty += qty;
+existing.balanceQty += qty;
+
+}else{
+
+stockData.push({
+item,
+entryQty:qty,
+purchaseQty:0,
+balanceQty:qty,
+remarks
+});
+
+}
+
+saveItemMaster(item,version);
+
+saveLocal();
+
+renderTables();
+
+}
+
+/* RECEIVED */
+
+function saveReceived(){
+
+let item =
+document.getElementById("recItem").value;
+
+let version =
+document.getElementById("recVersion").value;
+
+let qty =
+parseInt(document.getElementById("recQty").value);
+
+let billNumber =
+document.getElementById("billNumber").value;
+
+let supplierName =
+document.getElementById("supplierName").value;
+
+let date =
+document.getElementById("recDate").value;
+
+let remarks =
+document.getElementById("recRemarks").value;
+
+receivedData.push({
+item,
+version,
+qty,
+billNumber,
+supplierName,
+date,
+remarks
+});
+
+let existing =
+stockData.find(x=>x.item===item);
+
+if(existing){
+
+existing.purchaseQty += qty;
+existing.balanceQty += qty;
+
+}else{
+
+stockData.push({
+item,
+entryQty:0,
+purchaseQty:qty,
+balanceQty:qty,
+remarks
+});
+
+}
+
+saveItemMaster(item,version);
+
+saveLocal();
+
+renderTables();
+
+}
+
+/* ISSUE */
+
+function saveIssue(){
+
+let item =
+document.getElementById("issueItem").value;
+
+let version =
+document.getElementById("issueVersion").value;
+
+let qty =
+parseInt(document.getElementById("issueQty").value);
+
+let person =
+document.getElementById("issuePerson").value;
+
+let party =
+document.getElementById("issueParty").value;
+
+let purpose =
+document.getElementById("issuePurpose").value;
+
+let date =
+document.getElementById("issueDate").value;
+
+let remarks =
+document.getElementById("issueRemarks").value;
+
+issueData.push({
+item,
+version,
+qty,
+person,
+party,
+purpose,
+date,
+remarks
+});
+
+let existing =
+stockData.find(x=>x.item===item);
+
+if(existing){
+
+existing.balanceQty -= qty;
+
+}
+
+saveLocal();
+
+renderTables();
+
+}
+
+/* RETURN */
+
+function saveReturn(){
+
+let item =
+document.getElementById("returnItem").value;
+
+let version =
+document.getElementById("returnVersion").value;
+
+let qty =
+parseInt(document.getElementById("returnQty").value);
+
+let person =
+document.getElementById("returnPerson").value;
+
+let status =
+document.getElementById("returnStatus").value;
+
+let date =
+document.getElementById("returnDate").value;
+
+let remarks =
+document.getElementById("returnRemarks").value;
+
+returnData.push({
+item,
+version,
+qty,
+person,
+status,
+date,
+remarks
+});
+
+if(status==="Ok"){
+
+let existing =
+stockData.find(x=>x.item===item);
+
+if(existing){
+
+existing.balanceQty += qty;
+
+}
+
+}
+
+saveLocal();
+
+renderTables();
+
+}
+
+/* DELETE */
+
+function deleteItem(array,index,type){
+
+deletedBackup.push({
+type,
+data:array[index]
+});
+
+array.splice(index,1);
+
+saveLocal();
+
+renderTables();
+
+}
+
+/* RESTORE */
+
+function restoreData(){
+
+if(deletedBackup.length===0){
+
+alert("No Deleted Data Found");
+
+return;
+
+}
+
+let last = deletedBackup.pop();
+
+if(last.type==="entry")
+entryData.push(last.data);
+
+if(last.type==="received")
+receivedData.push(last.data);
+
+if(last.type==="issue")
+issueData.push(last.data);
+
+if(last.type==="return")
+returnData.push(last.data);
+
+if(last.type==="stock")
+stockData.push(last.data);
+
+saveLocal();
+
+renderTables();
+
+alert("Last Deleted Data Restored Successfully");
+
+}
+
+/* RENDER */
+
+function renderTables(){
+
+let reportBody =
+document.querySelector("#reportTable tbody");
+
+reportBody.innerHTML = "";
+
+stockData.forEach((item,index)=>{
+
+let totalIssue = 0;
+let totalReturn = 0;
+
+issueData.forEach(issue=>{
+
+if(issue.item===item.item){
+
+totalIssue += issue.qty;
+
+}
+
+});
+
+returnData.forEach(ret=>{
+
+if(ret.item===item.item &&
+ret.status==="Ok"){
+
+totalReturn += ret.qty;
+
+}
+
+});
+
+reportBody.innerHTML += `
+
+<tr>
+
+<td>${index+1}</td>
+
+<td>${item.item}</td>
+
+<td>${item.entryQty || 0}</td>
+
+<td>${item.purchaseQty || 0}</td>
+
+<td>${totalIssue}</td>
+
+<td>${totalReturn}</td>
+
+<td>${item.balanceQty}</td>
+
+<td>${item.remarks}</td>
+
+<td>
+
+<button class="deleteBtn"
+onclick="deleteItem(stockData,
+${index},
+'stock')">
+
+Delete
+
+</button>
+
+</td>
+
+</tr>
+
+`;
+
+});
+
+renderSimpleTable(
+entryData,
+"#entryTable tbody",
+"entry"
+);
+
+renderSimpleTable(
+receivedData,
+"#receivedTable tbody",
+"received"
+);
+
+renderSimpleTable(
+issueData,
+"#issueTable tbody",
+"issue"
+);
+
+renderSimpleTable(
+returnData,
+"#returnTable tbody",
+"return"
+);
+
+}
+
+/* SIMPLE TABLE */
+
+function renderSimpleTable(data,selector,type){
+
+let body =
+document.querySelector(selector);
+
+body.innerHTML = "";
+
+data.forEach((item,index)=>{
+
+let row =
+`<tr><td>${index+1}</td>`;
+
+Object.keys(item).forEach(key=>{
+
+row += `<td>${item[key]}</td>`;
+
+});
+
+row += `
+<td>
+
+<button class="deleteBtn"
+onclick="deleteItem(${type}Data,
+${index},
+'${type}')">
+
+Delete
+
+</button>
+
+</td>
+
+</tr>
+`;
+
+body.innerHTML += row;
+
+});
+
+}
+
+/* SEARCH */
+
+function searchTable(input,tableId){
+
+let filter =
+input.value.toLowerCase();
+
+let rows =
+document.querySelectorAll(`#${tableId} tbody tr`);
+
+rows.forEach(row=>{
+
+let text =
+row.innerText.toLowerCase();
+
+row.style.display =
+text.includes(filter)
+? ""
+: "none";
+
+});
+
+}
+
+/* CSV */
+
+function downloadCSV(tableId,filename){
+
+let csv = [];
+
+let rows =
+document.querySelectorAll(`#${tableId} tr`);
+
+rows.forEach(row=>{
+
+let cols =
+row.querySelectorAll("td,th");
+
+let rowData = [];
+
+cols.forEach(col=>{
+
+rowData.push(col.innerText);
+
+});
+
+csv.push(rowData.join(","));
+
+});
+
+let csvFile =
+new Blob([csv.join("\n")],
+{type:"text/csv"});
+
+let link =
+document.createElement("a");
+
+link.download = filename;
+
+link.href =
+window.URL.createObjectURL(csvFile);
+
+link.click();
+
+}
+
+/* LOAD */
+
+loadDropdowns();
+
+renderTables();
+
+</script>
+
+</body>
+</html>
